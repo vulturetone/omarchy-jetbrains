@@ -268,7 +268,14 @@ final class OmarchyThemeWatcher {
       + "  \"author\": \"Omarchy\",\n"
       + "  \"parentTheme\": \"" + (dark ? "ExperimentalDark" : "ExperimentalLight") + "\",\n"
       + "  \"editorScheme\": \"/themes/omarchy.xml\",\n"
-      + "  \"colors\": {\n" + json + "\n  }\n}\n";
+      + "  \"colors\": {\n" + json + "\n  },\n"
+      // With Islands window painting on (an IDE setting, or JetBrains' A/B rollout), the frame
+      // behind the main toolbar and editor tabs is painted with MainWindow.background. Only the
+      // Islands themes define it, so without this it falls back to Darcula gray. Gray2 is what
+      // the parent themes use for MainToolbar.background.
+      + "  \"ui\": {\n"
+      + "    \"MainWindow.background\": \"Gray2\"\n"
+      + "  }\n}\n";
   }
 
   /** Removes the colors/Omarchy.icls written by the first version of this plugin. */
