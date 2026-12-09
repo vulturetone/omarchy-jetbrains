@@ -1,7 +1,4 @@
 <scheme name="Omarchy" version="142" parent_scheme="Darcula">
-  <metaInfo>
-    <property name="omarchyType">{{ theme_type }}</property>
-  </metaInfo>
   <colors>
     <option name="CARET_COLOR" value="{{ cursor_strip }}" />
     <option name="CARET_ROW_COLOR" value="{{ mix_strip background foreground 6% }}" />

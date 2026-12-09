@@ -6,14 +6,15 @@ without a restart.
 
 ## How it works
 
-1. Two Omarchy templates (`templates/`) render on every theme change into
-   `~/.local/state/omarchy/current/theme/`:
-   - `jetbrains-palette.json`: the color ramps of the new UI (Gray, Blue, Green, Red, Orange,
-     Yellow, Purple, Teal), mixed from the theme's `colors.toml`.
-   - `jetbrains.icls`: the editor color scheme (syntax, diff, search, console ANSI colors).
-2. The plugin watches that directory. On a change it builds a small theme plugin named
-   "Omarchy (Theme Name)" in the IDE's plugins directory. The theme plugin holds the UI theme
-   (the stock Dark or Light new UI theme with the Omarchy ramps) and its bundled editor scheme.
+1. The plugin watches `~/.local/state/omarchy/current/`, which Omarchy replaces on every theme
+   change.
+2. It resolves the theme's colors with `omarchy-theme-color --all`, the same resolver Omarchy's
+   own app templates use, and builds a small theme plugin named "Omarchy (Theme Name)" in the
+   IDE's plugins directory. That theme plugin holds:
+   - a UI theme: the stock Dark or Light new UI theme with its color ramps (Gray, Blue, Green,
+     Red, Orange, Yellow, Purple, Teal) mixed from the Omarchy colors,
+   - an editor color scheme (syntax, diff, search, console ANSI colors) rendered from
+     `src/main/resources/omarchy/editor.icls.tpl`.
 3. It loads that theme plugin, selects it, shows a notification, and then unloads the previous
    one. Each version has its own id, so the IDE never falls back to a stock theme in between.
 
@@ -24,14 +25,6 @@ If you pick another theme in Settings, the plugin leaves it alone until the next
 theme change.
 
 ## Install
-
-Copy the templates where Omarchy looks for user templates, then re-apply the current theme so
-they render:
-
-```bash
-cp templates/*.tpl ~/.config/omarchy/themed/
-omarchy theme set "$(omarchy theme current)"
-```
 
 Build against an installed IDE and install into that IDE's plugins directory:
 

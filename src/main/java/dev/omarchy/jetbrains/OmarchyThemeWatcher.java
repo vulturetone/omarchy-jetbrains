@@ -26,27 +26,22 @@ import java.security.MessageDigest;
 import java.util.*;
 import java.util.jar.JarEntry;
 import java.util.jar.JarOutputStream;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
- * Follows Omarchy's generated theme files and turns them into a real IDE theme.
+ * Follows the current Omarchy theme and turns it into a real IDE theme.
  *
- * Omarchy renders jetbrains-palette.json and jetbrains.icls into
- * ~/.local/state/omarchy/current/theme/ on every theme change. From those this
- * builds a small theme plugin ("Omarchy (Theme Name)": a UI theme plus its
- * bundled editor scheme), loads it without a restart, selects it, then unloads
- * the previous one. The plugin id carries a hash of its content, so the new
- * theme is loaded before the old one goes and the IDE never falls back to a
- * stock theme in between. Because it is an installed theme, the IDE remembers
- * it and starts straight into it.
+ * On every theme change Omarchy replaces ~/.local/state/omarchy/current/theme/.
+ * From its colors.toml this builds a small theme plugin ("Omarchy (Theme Name)":
+ * a UI theme plus its bundled editor scheme), loads it without a restart,
+ * selects it, then unloads the previous one. The plugin id carries a hash of its
+ * content, so the new theme is loaded before the old one goes and the IDE never
+ * falls back to a stock theme in between. Because it is an installed theme, the
+ * IDE remembers it and starts straight into it.
  */
 final class OmarchyThemeWatcher {
   private static final Logger LOG = Logger.getInstance(OmarchyThemeWatcher.class);
   private static final String ID_PREFIX = "dev.omarchy.theme.";
   private static final String DIR_PREFIX = "omarchy-theme-";
-  private static final Pattern RAMP_KEY = Pattern.compile("\"(Gray|Blue|Green|Red|Orange|Yellow|Purple|Teal)(\\d+)\"\\s*:\\s*\"(#[0-9A-Fa-f]{6,8})\"");
-  private static final Pattern THEME_TYPE = Pattern.compile("name=\"omarchyType\">\\s*(\\w+)\\s*<");
 
   private static Thread thread;
 
@@ -93,27 +88,36 @@ final class OmarchyThemeWatcher {
 
   private static void refresh(Path dir) {
     try {
-      Path theme = dir.resolve("theme");
-      Path paletteFile = theme.resolve("jetbrains-palette.json");
-      Path schemeFile = theme.resolve("jetbrains.icls");
-      if (!Files.isRegularFile(paletteFile) || !Files.isRegularFile(schemeFile)) return;
+      Path colorsToml = dir.resolve("theme").resolve("colors.toml");
+      if (!Files.isRegularFile(colorsToml)) return;
 
       String slug = Files.isRegularFile(dir.resolve("theme.name")) ? Files.readString(dir.resolve("theme.name")).trim() : "theme";
-      String palette = Files.readString(paletteFile);
-      String scheme = Files.readString(schemeFile);
-      String hash = hash(slug + "\u0000" + palette + "\u0000" + scheme);
+      String title = "Omarchy (" + titleCase(slug) + ")";
+      OmarchyColors colors = OmarchyColors.load(colorsToml);
+      boolean dark = colors.isDark();
+
+      String themeJson = buildThemeJson(title, colors);
+      String editorScheme = colors.render(editorSchemeTemplate())
+        .replaceFirst("<scheme name=\"[^\"]*\"", "<scheme name=\"" + title + "\"")
+        .replaceFirst("parent_scheme=\"[^\"]*\"", "parent_scheme=\"" + (dark ? "Darcula" : "Default") + "\"");
+
+      String hash = hash(themeJson + "\u0000" + editorScheme);
       String id = ID_PREFIX + hash;
       if (PluginManagerCore.isLoaded(com.intellij.openapi.extensions.PluginId.getId(id))) return;
 
-      Matcher type = THEME_TYPE.matcher(scheme);
-      boolean dark = !type.find() || !type.group(1).equalsIgnoreCase("light");
-      String title = "Omarchy (" + titleCase(slug) + ")";
-
       Path pluginDir = PathManager.getPluginsDir().resolve(DIR_PREFIX + hash);
-      writeThemePlugin(pluginDir, id, title, palette, scheme, dark);
+      writeThemePlugin(pluginDir, id, title, themeJson, editorScheme);
       ApplicationManager.getApplication().invokeLater(() -> install(pluginDir, id, title));
     } catch (Exception e) {
       LOG.warn("Could not build Omarchy theme", e);
+      notify("Could not build the Omarchy theme: " + e.getMessage(), NotificationType.WARNING);
+    }
+  }
+
+  private static String editorSchemeTemplate() throws IOException {
+    try (var in = OmarchyThemeWatcher.class.getResourceAsStream("/omarchy/editor.icls.tpl")) {
+      if (in == null) throw new IOException("editor.icls.tpl missing from the plugin");
+      return new String(in.readAllBytes(), StandardCharsets.UTF_8);
     }
   }
 
@@ -164,7 +168,7 @@ final class OmarchyThemeWatcher {
     }
   }
 
-  private static void writeThemePlugin(Path pluginDir, String id, String title, String palette, String scheme, boolean dark) throws IOException {
+  private static void writeThemePlugin(Path pluginDir, String id, String title, String themeJson, String editorScheme) throws IOException {
     String pluginXml = "<idea-plugin>\n"
       + "  <id>" + id + "</id>\n"
       + "  <name>" + title + "</name>\n"
@@ -177,16 +181,13 @@ final class OmarchyThemeWatcher {
       + "    <themeProvider id=\"" + id + "\" path=\"/themes/omarchy.theme.json\"/>\n"
       + "  </extensions>\n"
       + "</idea-plugin>\n";
-    String editorScheme = scheme
-      .replaceFirst("<scheme name=\"[^\"]*\"", "<scheme name=\"" + title + "\"")
-      .replaceFirst("parent_scheme=\"[^\"]*\"", "parent_scheme=\"" + (dark ? "Darcula" : "Default") + "\"");
 
     Path lib = pluginDir.resolve("lib");
     Files.createDirectories(lib);
     Path tmp = Files.createTempFile(lib, ".omarchy", ".tmp");
     try (OutputStream out = Files.newOutputStream(tmp); JarOutputStream jar = new JarOutputStream(out)) {
       put(jar, "META-INF/plugin.xml", pluginXml);
-      put(jar, "themes/omarchy.theme.json", buildThemeJson(title, palette, dark));
+      put(jar, "themes/omarchy.theme.json", themeJson);
       put(jar, "themes/omarchy.xml", editorScheme);
     }
     Files.move(tmp, lib.resolve("omarchy-theme.jar"), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
@@ -198,25 +199,46 @@ final class OmarchyThemeWatcher {
     jar.closeEntry();
   }
 
+  /** A color ramp of the new UI theme: {@code size} steps from the background, through {@code color} at {@code base}, toward the foreground. */
+  private record Ramp(String name, String color, int size, int base) {}
+
+  private static final int[] GRAY_STEPS = {0, 6, 14, 20, 27, 34, 44, 54, 64, 74, 84, 92, 97, 100};
+  private static final Ramp[] RAMPS = {
+    new Ramp("Blue", "accent", 13, 6),
+    new Ramp("Green", "green", 12, 6),
+    new Ramp("Red", "red", 12, 7),
+    new Ramp("Orange", "orange", 11, 6),
+    new Ramp("Yellow", "yellow", 11, 7),
+    new Ramp("Purple", "magenta", 12, 6),
+    new Ramp("Teal", "cyan", 12, 7),
+  };
+
   /**
-   * Overrides the colour ramps of the stock new UI theme so the whole UI follows.
-   * The palette is written dark-first (index 1 nearest the background); the stock
-   * light theme orders its ramps the other way, so light themes are mirrored.
+   * Overrides the color ramps of the stock new UI theme so the whole UI follows.
+   * Ramps are built from the background outward (step 1 nearest the background).
+   * The stock dark theme numbers its ramps the same way; the light one numbers
+   * them the other way round, so light themes are mirrored.
    */
-  static String buildThemeJson(String title, String palette, boolean dark) {
-    List<String[]> entries = new ArrayList<>();
-    Map<String, Integer> counts = new HashMap<>();
-    Matcher m = RAMP_KEY.matcher(palette);
-    while (m.find()) {
-      entries.add(new String[]{m.group(1), m.group(2), m.group(3)});
-      counts.merge(m.group(1), Integer.parseInt(m.group(2)), Math::max);
+  static String buildThemeJson(String title, OmarchyColors colors) {
+    boolean dark = colors.isDark();
+    Map<String, String> palette = new LinkedHashMap<>();
+    for (int i = 0; i < GRAY_STEPS.length; i++) {
+      palette.put("Gray" + (dark ? i + 1 : GRAY_STEPS.length - i), colors.mix("background", "foreground", GRAY_STEPS[i]));
     }
-    StringBuilder colors = new StringBuilder();
-    for (String[] e : entries) {
-      int n = Integer.parseInt(e[1]);
-      int index = dark ? n : counts.get(e[0]) + 1 - n;
-      if (colors.length() > 0) colors.append(",\n");
-      colors.append("    \"").append(e[0]).append(index).append("\": \"").append(e[2]).append('"');
+    for (Ramp ramp : RAMPS) {
+      for (int i = 1; i <= ramp.size; i++) {
+        String color;
+        if (i < ramp.base) color = colors.mix("background", ramp.color, Math.round(12 + (i - 1) * 88.0 / (ramp.base - 1)));
+        else if (i == ramp.base) color = colors.get(ramp.color);
+        else color = colors.mix(ramp.color, "foreground", Math.round((i - ramp.base) * 75.0 / (ramp.size - ramp.base)));
+        palette.put(ramp.name + (dark ? i : ramp.size + 1 - i), color);
+      }
+    }
+
+    StringBuilder json = new StringBuilder();
+    for (Map.Entry<String, String> e : palette.entrySet()) {
+      if (json.length() > 0) json.append(",\n");
+      json.append("    \"").append(e.getKey()).append("\": \"").append(e.getValue()).append('"');
     }
     return "{\n"
       + "  \"name\": \"" + title + "\",\n"
@@ -224,7 +246,7 @@ final class OmarchyThemeWatcher {
       + "  \"author\": \"Omarchy\",\n"
       + "  \"parentTheme\": \"" + (dark ? "ExperimentalDark" : "ExperimentalLight") + "\",\n"
       + "  \"editorScheme\": \"/themes/omarchy.xml\",\n"
-      + "  \"colors\": {\n" + colors + "\n  }\n}\n";
+      + "  \"colors\": {\n" + json + "\n  }\n}\n";
   }
 
   /** Removes the colors/Omarchy.icls written by the first version of this plugin. */
