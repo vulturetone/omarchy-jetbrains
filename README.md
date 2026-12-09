@@ -26,21 +26,56 @@ theme change.
 
 ## Install
 
-Build against an installed IDE and install into that IDE's plugins directory:
+Requires a JDK 21 or newer. Build the plugin:
 
 ```bash
-./build.sh <ide-install-dir> <ide-plugins-dir>
-
-# Rider installed by Toolbox
-./build.sh ~/.local/share/JetBrains/Toolbox/apps/rider ~/.local/share/JetBrains/Rider2026.3
+./gradlew buildPlugin
 ```
 
-Requires a JDK (21 or newer). Restart the IDE once; after that, theme changes apply live.
+This writes `build/distributions/omarchy-jetbrains-<version>.zip`. Install it with
+Settings | Plugins | ⚙ | Install Plugin from Disk, or unpack it straight into an IDE's plugins
+directory:
+
+```bash
+./gradlew installPlugin -PpluginsDir=~/.local/share/JetBrains/Rider2026.3
+```
+
+Restart the IDE once; after that, theme changes apply live.
+
+By default the build downloads IntelliJ IDEA to compile against. To use an IDE you already have
+instead, pass its install directory:
+
+```bash
+./gradlew buildPlugin -PplatformPath=~/.local/share/JetBrains/Toolbox/apps/rider
+```
+
+## Verify
+
+```bash
+./gradlew verifyPlugin
+```
+
+runs the IntelliJ Plugin Verifier against the IDEs listed in `verifyIdes` in `gradle.properties`
+(downloading them). To verify against installed IDEs instead:
+
+```bash
+./gradlew verifyPlugin -PverifyIdePaths=<ide dir>,<ide dir>
+```
 
 ## Compatibility
 
-Built and tested against Rider 2026.3 (build 263). The plugin uses internal IntelliJ Platform
-APIs (dynamic plugin loading, `LafManager`), so a future IDE version may need a rebuild or a fix.
+Built and verified against Rider and CLion 2026.3 (build 263), and limited to build 263.* until
+newer IDEs are verified.
+
+The verifier reports internal and experimental API usage, which the build allows:
+
+- Loading the generated theme plugin without a restart, and unloading the previous one, uses
+  `DynamicPlugins`, `PluginDescriptorLoader` and `PluginManagerCore.getPlugin`. The platform has
+  no public API to load a plugin at runtime.
+- Finding the generated theme by id uses `LafManager.getInstalledThemes()`, which is
+  experimental. Its stable predecessor is deprecated.
+
+These may change in a future IDE version and need a fix.
 
 The generated theme plugins appear under Settings | Plugins as "Omarchy (...)". They are
 replaced on every theme change; there is no need to manage them by hand.

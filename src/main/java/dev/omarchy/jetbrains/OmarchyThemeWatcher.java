@@ -1,7 +1,6 @@
 package dev.omarchy.jetbrains;
 
 import com.intellij.ide.plugins.DynamicPlugins;
-import com.intellij.ide.plugins.IdeaPluginDescriptor;
 import com.intellij.ide.plugins.PluginDescriptorLoader;
 import com.intellij.ide.plugins.PluginMainDescriptor;
 import com.intellij.ide.plugins.PluginManagerCore;
@@ -16,6 +15,7 @@ import com.intellij.openapi.application.PathManager;
 import com.intellij.openapi.diagnostic.Logger;
 import com.intellij.openapi.editor.colors.EditorColorsManager;
 import com.intellij.openapi.editor.colors.EditorColorsScheme;
+import com.intellij.openapi.extensions.PluginId;
 import com.intellij.openapi.util.io.NioFiles;
 
 import java.io.IOException;
@@ -103,7 +103,7 @@ final class OmarchyThemeWatcher {
 
       String hash = hash(themeJson + "\u0000" + editorScheme);
       String id = ID_PREFIX + hash;
-      if (PluginManagerCore.isLoaded(com.intellij.openapi.extensions.PluginId.getId(id))) return;
+      if (PluginManagerCore.isLoaded(PluginId.getId(id))) return;
 
       Path pluginDir = PathManager.getPluginsDir().resolve(DIR_PREFIX + hash);
       writeThemePlugin(pluginDir, id, title, themeJson, editorScheme);
@@ -137,7 +137,7 @@ final class OmarchyThemeWatcher {
 
   private static void select(String id, String title) {
     LafManager laf = LafManager.getInstance();
-    UIThemeLookAndFeelInfo info = laf.findLaf(id);
+    UIThemeLookAndFeelInfo info = findTheme(laf, id);
     if (info == null) {
       notify(title + " was installed but did not register. Pick it in Settings | Appearance.", NotificationType.WARNING);
       return;
@@ -152,17 +152,29 @@ final class OmarchyThemeWatcher {
     notify("Switched to " + title + ".", NotificationType.INFORMATION);
   }
 
-  private static void removeOtherThemes(String keepId) {
-    for (IdeaPluginDescriptor plugin : PluginManagerCore.getLoadedPlugins()) {
-      String pid = plugin.getPluginId().getIdString();
-      if (!pid.startsWith(ID_PREFIX) || pid.equals(keepId)) continue;
-      if (plugin instanceof PluginMainDescriptor main && !DynamicPlugins.INSTANCE.unloadPlugin(main)) {
-        LOG.info("Could not unload " + pid + "; it will be removed on restart");
-      }
+  private static UIThemeLookAndFeelInfo findTheme(LafManager laf, String id) {
+    for (var it = laf.getInstalledThemes().iterator(); it.hasNext(); ) {
+      UIThemeLookAndFeelInfo theme = it.next();
+      if (id.equals(theme.getId())) return theme;
     }
+    return null;
+  }
+
+  /** Unloads and deletes every generated theme plugin but {@code keepId}. Their directory names carry their ids. */
+  private static void removeOtherThemes(String keepId) {
     String keepDir = DIR_PREFIX + keepId.substring(ID_PREFIX.length());
     try (DirectoryStream<Path> dirs = Files.newDirectoryStream(PathManager.getPluginsDir(), DIR_PREFIX + "*")) {
-      for (Path d : dirs) if (!d.getFileName().toString().equals(keepDir)) NioFiles.deleteRecursively(d);
+      for (Path dir : dirs) {
+        String name = dir.getFileName().toString();
+        if (name.equals(keepDir)) continue;
+        PluginId id = PluginId.getId(ID_PREFIX + name.substring(DIR_PREFIX.length()));
+        if (PluginManagerCore.isLoaded(id)
+            && PluginManagerCore.getPlugin(id) instanceof PluginMainDescriptor main
+            && !DynamicPlugins.INSTANCE.unloadPlugin(main)) {
+          LOG.info("Could not unload " + id + "; it is gone after a restart");
+        }
+        NioFiles.deleteRecursively(dir);
+      }
     } catch (IOException e) {
       LOG.warn("Could not remove old Omarchy themes", e);
     }

@@ -1,10 +1,8 @@
 <idea-plugin>
   <id>dev.omarchy.jetbrains</id>
   <name>Omarchy Theme Sync</name>
-  <version>0.2.0</version>
   <vendor>Omarchy</vendor>
   <description>Follows the Omarchy theme: on every theme change it generates an "Omarchy (theme name)" UI theme with a matching editor color scheme, loads it without a restart, and selects it.</description>
-  <idea-version since-build="253"/>
   <depends>com.intellij.modules.platform</depends>
   <applicationListeners>
     <listener class="dev.omarchy.jetbrains.OmarchyStartup" topic="com.intellij.ide.AppLifecycleListener"/>
