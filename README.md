@@ -64,8 +64,8 @@ runs the IntelliJ Plugin Verifier against the IDEs listed in `verifyIdes` in `gr
 
 ## Compatibility
 
-Built and verified against Rider and CLion 2026.3 (build 263), and limited to build 263.* until
-newer IDEs are verified.
+Verified against Rider and CLion 2026.3 (build 263) and CLion 2026.2 (build 262), and limited
+to builds 262 to 263.* until other IDE versions are verified.
 
 The verifier reports internal and experimental API usage, which the build allows:
 
