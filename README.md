@@ -56,3 +56,7 @@ replaced on every theme change; there is no need to manage them by hand.
 
 Search the IDE log for `Omarchy`, for example
 `~/.cache/JetBrains/Rider2026.3/log/idea.log`.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
