@@ -6,7 +6,7 @@ plugins {
     id("org.jetbrains.intellij.platform")
 }
 
-group = "dev.omarchy"
+group = "io.github.vulturetone"
 version = providers.gradleProperty("pluginVersion").get()
 
 // Local overrides, to build and verify against installed IDEs instead of downloading them:

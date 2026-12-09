@@ -4,6 +4,8 @@ A JetBrains IDE plugin that follows your [Omarchy](https://omarchy.org/) theme. 
 run `omarchy theme set`, the IDE switches to a matching UI theme and editor color scheme,
 without a restart.
 
+Unofficial: this plugin is not affiliated with the Omarchy project.
+
 ## How it works
 
 1. The plugin watches `~/.local/state/omarchy/current/`, which Omarchy replaces on every theme

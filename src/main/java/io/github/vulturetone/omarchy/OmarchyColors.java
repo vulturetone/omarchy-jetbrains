@@ -1,4 +1,4 @@
-package dev.omarchy.jetbrains;
+package io.github.vulturetone.omarchy;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;

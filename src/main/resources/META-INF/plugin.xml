@@ -1,13 +1,19 @@
 <idea-plugin>
-  <id>dev.omarchy.jetbrains</id>
+  <id>io.github.vulturetone.omarchy</id>
   <name>Omarchy Theme Sync</name>
-  <vendor>Omarchy</vendor>
-  <description>Follows the Omarchy theme: on every theme change it generates an "Omarchy (theme name)" UI theme with a matching editor color scheme, loads it without a restart, and selects it.</description>
+  <vendor url="https://github.com/vulturetone/omarchy-jetbrains">vulturetone</vendor>
+  <description><![CDATA[
+    <p>Makes the IDE follow your <a href="https://omarchy.org/">Omarchy</a> theme.</p>
+    <p>Whenever you change theme with <code>omarchy theme set</code>, the plugin builds a matching
+    "Omarchy (Theme Name)" UI theme and editor color scheme from the theme's colors, loads it without
+    a restart, and selects it. The IDE then starts straight into it next time.</p>
+    <p>Requires Omarchy. This is an unofficial plugin and is not affiliated with the Omarchy project.</p>
+  ]]></description>
   <depends>com.intellij.modules.platform</depends>
   <applicationListeners>
-    <listener class="dev.omarchy.jetbrains.OmarchyStartup" topic="com.intellij.ide.AppLifecycleListener"/>
+    <listener class="io.github.vulturetone.omarchy.OmarchyStartup" topic="com.intellij.ide.AppLifecycleListener"/>
   </applicationListeners>
   <extensions defaultExtensionNs="com.intellij">
-    <notificationGroup id="Omarchy" displayType="BALLOON"/>
+    <notificationGroup id="Omarchy Theme Sync" displayType="BALLOON"/>
   </extensions>
 </idea-plugin>
