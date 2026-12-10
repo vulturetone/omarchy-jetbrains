@@ -118,8 +118,20 @@ final class OmarchyThemeWatcher {
       String hash = hash(themeJson + "\u0000" + editorScheme);
       String id = ID_PREFIX + hash;
       if (PluginManagerCore.isLoaded(PluginId.getId(id))) {
-        // Up to date, as on most starts: clear out themes left over from earlier sessions.
-        ApplicationManager.getApplication().invokeLater(() -> removeOtherThemes(id));
+        // Up to date, as on most starts. If the IDE came up on an older Omarchy theme (for example
+        // through "Sync with OS"), switch to this one; a theme the user picked themselves is left
+        // alone. Then clear out themes left over from earlier sessions.
+        ApplicationManager.getApplication().invokeLater(() -> {
+          LafManager laf = LafManager.getInstance();
+          UIThemeLookAndFeelInfo current = laf.getCurrentUIThemeLookAndFeel();
+          if (current != null && current.getId().startsWith(ID_PREFIX) && !current.getId().equals(id)) {
+            select(id, title);
+            return;
+          }
+          UIThemeLookAndFeelInfo info = findTheme(laf, id);
+          if (info != null) setPreferred(laf, info);
+          removeOtherThemes(id);
+        });
         return;
       }
 
@@ -161,6 +173,7 @@ final class OmarchyThemeWatcher {
       return;
     }
     laf.setCurrentLookAndFeel(info, false);
+    setPreferred(laf, info);
     // The theme names its editor scheme, but a scheme remembered for an earlier theme can win; set it outright.
     EditorColorsManager colors = EditorColorsManager.getInstance();
     EditorColorsScheme scheme = colors.getScheme(title);
@@ -169,6 +182,16 @@ final class OmarchyThemeWatcher {
     shownThisSession.add(id);
     removeOtherThemes(id);
     notify("Switched to " + title + ".", NotificationType.INFORMATION);
+  }
+
+  /**
+   * omarchy theme set also switches the desktop between dark and light. With "Sync with OS" on,
+   * the IDE answers that signal (which can arrive after the switch) by moving to its preferred
+   * dark or light theme, so the Omarchy theme has to be the preferred one too.
+   */
+  private static void setPreferred(LafManager laf, UIThemeLookAndFeelInfo info) {
+    if (info.isDark()) laf.setPreferredDarkLaf(info);
+    else laf.setPreferredLightLaf(info);
   }
 
   private static UIThemeLookAndFeelInfo findTheme(LafManager laf, String id) {
