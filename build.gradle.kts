@@ -53,11 +53,10 @@ intellijPlatform {
     }
 
     pluginVerification {
-        // Loading the generated theme plugins has no public API, and finding a theme by id only has
-        // an experimental one (see README). Those usages are reported but do not fail the build;
-        // everything else, including deprecated API use, does.
+        // Finding a theme by id only has an experimental API (see README); that usage is reported
+        // but does not fail the build. Everything else does, internal and deprecated API use included.
         failureLevel = FailureLevel.entries.filterNot {
-            it == FailureLevel.INTERNAL_API_USAGES || it == FailureLevel.EXPERIMENTAL_API_USAGES || it.name == "NONE"
+            it == FailureLevel.EXPERIMENTAL_API_USAGES || it.name == "NONE"
         }
         ides {
             if (verifyIdePaths.isPresent) {

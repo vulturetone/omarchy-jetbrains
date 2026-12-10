@@ -1,8 +1,9 @@
 # Omarchy Theme Sync for JetBrains IDEs
 
-A JetBrains IDE plugin that follows your [Omarchy](https://omarchy.org/) theme. Whenever you
-run `omarchy theme set`, the IDE switches to a matching UI theme and editor color scheme,
-without a restart.
+A JetBrains IDE plugin that follows your [Omarchy](https://omarchy.org/) theme. It adds two
+themes, Omarchy Dark and Omarchy Light. Pick one in Settings | Appearance & Behavior |
+Appearance, and from then on, whenever you run `omarchy theme set`, the IDE's UI colors and
+editor color scheme follow, without a restart.
 
 Unofficial: this plugin is not affiliated with the Omarchy project.
 
@@ -19,24 +20,21 @@ Rider following five Omarchy themes, three dark and two light.
 ## How it works
 
 1. The plugin watches `~/.local/state/omarchy/current/`, which Omarchy replaces on every theme
-   change.
-2. It resolves the theme's colors with `omarchy-theme-color --all`, the same resolver Omarchy's
-   own app templates use, and builds a small theme plugin named "Omarchy (Theme Name)" in the
-   IDE's plugins directory. That theme plugin holds:
-   - a UI theme: the stock Dark or Light new UI theme with its color ramps (Gray, Blue, Green,
-     Red, Orange, Yellow, Purple, Teal) mixed from the Omarchy colors,
-   - an editor color scheme (syntax, diff, search, console ANSI colors) rendered from
-     `src/main/resources/omarchy/editor.icls.tpl`.
-3. It loads that theme plugin, selects it and shows a notification. Each version has its own id,
-   so the IDE never falls back to a stock theme in between.
-4. Themes that were shown during the session stay loaded until the IDE restarts, and are removed
-   on the next start. The IDE holds on to a theme it has shown, so unloading one at runtime makes
-   it warn that the plugin "didn't unload fully".
+   change, and resolves the theme's colors with `omarchy-theme-color --all`, the same resolver
+   Omarchy's own app templates use.
+2. The two themes it ships are the stock new UI Dark and Light themes with a base palette of
+   color ramps (Gray, Blue, Green, Red, Orange, Yellow, Purple, Teal) in which every color is
+   unique. While one of them is the IDE theme, every UI color built from a ramp step is replaced
+   with the same step mixed from the Omarchy colors. This happens each time the IDE installs its
+   UI colors, so it survives theme reloads and setting changes.
+3. The editor colors (syntax, diff, search, console ANSI colors) come from
+   `src/main/resources/omarchy/editor.icls.tpl`. The plugin writes them into a regular editor
+   color scheme, "Omarchy Dark" or "Omarchy Light", and makes it the active one.
+4. When the Omarchy theme switches between dark and light, the plugin switches the IDE between
+   Omarchy Dark and Omarchy Light, and makes that the IDE's preferred dark or light theme, so
+   "Sync with OS" agrees.
 
-Because the result is a regular installed theme, the IDE remembers it and starts straight
-into it.
-
-If you pick another theme in Settings, the plugin leaves it alone until the next Omarchy
+If you pick a theme that is not an Omarchy one, the plugin leaves it alone until the next Omarchy
 theme change.
 
 ## Install
@@ -55,7 +53,8 @@ directory:
 ./gradlew installPlugin -PpluginsDir=~/.local/share/JetBrains/Rider2026.3
 ```
 
-Restart the IDE once; after that, theme changes apply live.
+Restart the IDE, then pick Omarchy Dark or Omarchy Light in Settings | Appearance & Behavior |
+Appearance. After that, theme changes apply live.
 
 By default the build downloads IntelliJ IDEA to compile against. To use an IDE you already have
 instead, pass its install directory:
@@ -82,19 +81,9 @@ runs the IntelliJ Plugin Verifier against the IDEs listed in `verifyIdes` in `gr
 Verified against Rider and CLion 2026.3 (build 263) and CLion 2026.2 (build 262), and limited
 to builds 262 to 263.* until other IDE versions are verified.
 
-The verifier reports internal and experimental API usage, which the build allows:
-
-- Loading the generated theme plugin without a restart, and unloading the previous one, uses
-  `DynamicPlugins`, `PluginDescriptorLoader` and `PluginManagerCore.getPlugin`. The platform has
-  no public API to load a plugin at runtime.
-- Finding the generated theme by id uses `LafManager.getInstalledThemes()`, which is
-  experimental. Its stable predecessor is deprecated.
-
-These may change in a future IDE version and need a fix.
-
-The generated theme plugins appear under Settings | Plugins as "Omarchy (...)", and the themes
-under Settings | Appearance. After switching Omarchy themes, the earlier ones stay listed until
-the IDE restarts. There is no need to manage them by hand.
+The plugin only uses public IntelliJ Platform API. The verifier reports one experimental API:
+finding a theme by id uses `LafManager.getInstalledThemes()`, whose stable predecessor is
+deprecated. It may change in a future IDE version and need a fix.
 
 ## Troubleshooting
 

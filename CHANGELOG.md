@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-10
+
+### Changed
+
+- The plugin now ships two themes, Omarchy Dark and Omarchy Light, and recolors them from the
+  current Omarchy theme, instead of generating and loading an "Omarchy (Theme Name)" theme plugin
+  on every change. It only uses public IntelliJ Platform API.
+- The editor colors live in a regular editor color scheme, "Omarchy Dark" or "Omarchy Light".
+
 ## [0.4.0] - 2026-12-10
 
 ### Added

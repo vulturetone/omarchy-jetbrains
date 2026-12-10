@@ -1,0 +1,82 @@
+package io.github.vulturetone.omarchy;
+
+import com.intellij.openapi.editor.EditorFactory;
+import com.intellij.openapi.editor.colors.ColorKey;
+import com.intellij.openapi.editor.colors.EditorColorsManager;
+import com.intellij.openapi.editor.colors.EditorColorsScheme;
+import com.intellij.openapi.editor.colors.TextAttributesKey;
+import com.intellij.openapi.editor.markup.TextAttributes;
+import com.intellij.openapi.util.JDOMUtil;
+import org.jdom.Element;
+
+import java.awt.Color;
+
+/**
+ * Keeps the "Omarchy Dark" / "Omarchy Light" editor color schemes in step with the Omarchy theme.
+ *
+ * Each is a regular user scheme, created once as a copy of Darcula or the default light scheme.
+ * On every change the colors and text attributes listed in the rendered editor.icls.tpl are written
+ * into it, it is made the active scheme, and open editors are repainted.
+ *
+ * Confined to the event dispatch thread.
+ */
+final class EditorSchemeSync {
+  private EditorSchemeSync() {}
+
+  /** Applies {@code icls} (a rendered editor scheme) and makes the scheme active. */
+  static void apply(String icls, boolean dark) throws Exception {
+    EditorColorsScheme scheme = scheme(dark);
+    Element root = JDOMUtil.load(icls);
+
+    Element colors = root.getChild("colors");
+    if (colors != null) {
+      for (Element option : colors.getChildren("option")) {
+        ColorKey key = ColorKey.find(option.getAttributeValue("name"));
+        String value = option.getAttributeValue("value");
+        if (value != null && !value.isEmpty()) scheme.setColor(key, new Color(Integer.parseInt(value, 16)));
+      }
+    }
+    Element attributes = root.getChild("attributes");
+    if (attributes != null) {
+      for (Element option : attributes.getChildren("option")) {
+        Element value = option.getChild("value");
+        if (value == null) continue;
+        TextAttributes text = new TextAttributes();
+        text.readExternal(value);
+        scheme.setAttributes(TextAttributesKey.find(option.getAttributeValue("name")), text);
+      }
+    }
+
+    EditorColorsManager manager = EditorColorsManager.getInstance();
+    manager.setGlobalScheme(scheme);
+    EditorFactory.getInstance().refreshAllEditors();
+  }
+
+  /**
+   * Makes the scheme active again after the IDE switched to the theme's default scheme, creating it
+   * from {@code icls} if it does not exist yet.
+   */
+  static void activate(String icls, boolean dark) throws Exception {
+    EditorColorsManager manager = EditorColorsManager.getInstance();
+    EditorColorsScheme scheme = manager.getScheme(name(dark));
+    if (scheme == null) apply(icls, dark);
+    else if (manager.getGlobalScheme() != scheme) manager.setGlobalScheme(scheme);
+  }
+
+  private static EditorColorsScheme scheme(boolean dark) {
+    EditorColorsManager manager = EditorColorsManager.getInstance();
+    EditorColorsScheme scheme = manager.getScheme(name(dark));
+    if (scheme == null) {
+      EditorColorsScheme base = manager.getScheme(dark ? "Darcula" : EditorColorsManager.getDefaultSchemeName());
+      if (base == null) base = manager.getGlobalScheme();
+      scheme = (EditorColorsScheme) base.clone();
+      scheme.setName(name(dark));
+      manager.addColorScheme(scheme);
+    }
+    return scheme;
+  }
+
+  static String name(boolean dark) {
+    return dark ? "Omarchy Dark" : "Omarchy Light";
+  }
+}
