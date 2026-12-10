@@ -269,12 +269,11 @@ final class OmarchyThemeWatcher {
       + "  \"parentTheme\": \"" + (dark ? "ExperimentalDark" : "ExperimentalLight") + "\",\n"
       + "  \"editorScheme\": \"/themes/omarchy.xml\",\n"
       + "  \"colors\": {\n" + json + "\n  },\n"
-      // With Islands window painting on (an IDE setting, or JetBrains' A/B rollout), the frame
-      // behind the main toolbar and editor tabs is painted with MainWindow.background. Only the
-      // Islands themes define it, so without this it falls back to Darcula gray. Gray2 is what
-      // the parent themes use for MainToolbar.background.
+      // The stock dark parent sets MainToolbar.background but not inactiveBackground, so an
+      // unfocused window's toolbar falls back to Darcula's *.inactiveBackground (#3c3f41).
+      // The light parent sets it to Gray3; Gray3 is also what that gray is closest to in stock Dark.
       + "  \"ui\": {\n"
-      + "    \"MainWindow.background\": \"Gray2\"\n"
+      + "    \"MainToolbar.inactiveBackground\": \"Gray3\"\n"
       + "  }\n}\n";
   }
 
