@@ -1,5 +1,7 @@
 package io.github.vulturetone.omarchy;
 
+import com.intellij.openapi.diagnostic.Logger;
+
 import javax.swing.UIDefaults;
 import javax.swing.UIManager;
 import javax.swing.plaf.ColorUIResource;
@@ -25,12 +27,15 @@ import java.util.regex.Pattern;
  * Confined to the event dispatch thread.
  */
 final class UiRecolorer {
+  private static final Logger LOG = Logger.getInstance(UiRecolorer.class);
   private static final Pattern RAMP = Pattern.compile("\"([A-Z][a-z]+\\d+)\"\\s*:\\s*\"#([0-9a-fA-F]{6})\"");
 
   /** Base RGB to ramp step, per base theme. */
   private static final Map<Boolean, Map<Integer, String>> BASE = new HashMap<>();
   /** UI default key to the ramp step it was built from, for the installed base theme. */
   private static final Map<Object, String> builtFrom = new HashMap<>();
+  /** The same for the theme's wildcard ("*") colors, by pattern. */
+  private static final Map<Object, String> wildcardBuiltFrom = new HashMap<>();
   private static Boolean builtFromDark;
 
   private UiRecolorer() {}
@@ -39,26 +44,46 @@ final class UiRecolorer {
   static void recolor(Map<String, String> palette, boolean dark) {
     if (!Boolean.valueOf(dark).equals(builtFromDark)) {
       builtFrom.clear();
+      wildcardBuiltFrom.clear();
       builtFromDark = dark;
     }
     Map<Integer, String> base = base(dark);
     UIDefaults defaults = UIManager.getLookAndFeelDefaults();
-    // Defaults still holding a base color were (re)installed since the last pass; remember them.
-    for (Object key : new ArrayList<>(defaults.keySet())) {
+    int recolored = recolor(defaults, builtFrom, base, palette);
+
+    // Keys a theme only covers through its "*" block (generic backgrounds, borders, ...) are not
+    // defaults of their own: JBColor looks them up in this pattern map and caches the result.
+    int wildcardRecolored = 0;
+    if (defaults.get("*") instanceof Map<?, ?> wildcards) {
+      Map<Object, Object> copy = new HashMap<>(wildcards);
+      wildcardRecolored = recolor(copy, wildcardBuiltFrom, base, palette);
+      defaults.put("*", copy);
+      if (defaults.get("*cache") instanceof Map<?, ?>) defaults.put("*cache", new HashMap<>());
+    }
+    LOG.info("Recolored " + recolored + " UI defaults and " + wildcardRecolored + " wildcard colors");
+  }
+
+  /** Recolors {@code colors} in place and returns how many colors were set. */
+  private static int recolor(Map<Object, Object> colors, Map<Object, String> builtFrom, Map<Integer, String> base, Map<String, String> palette) {
+    int count = 0;
+    // Colors still holding a base color were (re)installed since the last pass; remember them.
+    for (Object key : new ArrayList<>(colors.keySet())) {
       if (builtFrom.containsKey(key)) continue;
-      if (defaults.get(key) instanceof Color color) {
+      if (colors.get(key) instanceof Color color) {
         String step = base.get(color.getRGB() & 0xffffff);
         if (step != null) builtFrom.put(key, step);
       }
     }
     for (Map.Entry<Object, String> e : builtFrom.entrySet()) {
       String hex = palette.get(e.getValue());
-      if (hex == null || !(defaults.get(e.getKey()) instanceof Color old)) continue;
+      if (hex == null || !(colors.get(e.getKey()) instanceof Color old)) continue;
       int rgb = (old.getAlpha() << 24) | Integer.parseInt(hex.substring(1), 16);
       Color color = new Color(rgb, old.getAlpha() != 255);
       // Swing only replaces a component's color on a UI update if it came from the defaults (UIResource).
-      defaults.put(e.getKey(), old instanceof UIResource ? new ColorUIResource(color) : color);
+      colors.put(e.getKey(), old instanceof UIResource ? new ColorUIResource(color) : color);
+      count++;
     }
+    return count;
   }
 
   private static Map<Integer, String> base(boolean dark) {
