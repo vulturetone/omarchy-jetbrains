@@ -6,6 +6,16 @@ without a restart.
 
 Unofficial: this plugin is not affiliated with the Omarchy project.
 
+## Screenshots
+
+Rider following five Omarchy themes, three dark and two light.
+
+| | |
+|---|---|
+| Archwave ![Archwave](docs/screenshots/archwave.png) | Tokyo Night ![Tokyo Night](docs/screenshots/tokyo-night.png) |
+| Ethereal ![Ethereal](docs/screenshots/ethereal.png) | Catppuccin Latte ![Catppuccin Latte](docs/screenshots/catppuccin-latte.png) |
+| Lupine ![Lupine](docs/screenshots/lupine.png) | |
+
 ## How it works
 
 1. The plugin watches `~/.local/state/omarchy/current/`, which Omarchy replaces on every theme
