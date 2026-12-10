@@ -10,6 +10,8 @@
   current Omarchy theme, instead of generating and loading an "Omarchy (Theme Name)" theme plugin
   on every change. It only uses public IntelliJ Platform API.
 - The editor colors live in a regular editor color scheme, "Omarchy Dark" or "Omarchy Light".
+- Omarchy Light is based on the stock Light with Light Header theme, so light themes get a light
+  main toolbar instead of a dark one.
 
 ## [0.4.0] - 2026-12-10
 

@@ -22,11 +22,11 @@ Rider following five Omarchy themes, three dark and two light.
 1. The plugin watches `~/.local/state/omarchy/current/`, which Omarchy replaces on every theme
    change, and resolves the theme's colors with `omarchy-theme-color --all`, the same resolver
    Omarchy's own app templates use.
-2. The two themes it ships are the stock new UI Dark and Light themes with a base palette of
-   color ramps (Gray, Blue, Green, Red, Orange, Yellow, Purple, Teal) in which every color is
-   unique. While one of them is the IDE theme, every UI color built from a ramp step is replaced
-   with the same step mixed from the Omarchy colors. This happens each time the IDE installs its
-   UI colors, so it survives theme reloads and setting changes.
+2. The two themes it ships are the stock new UI Dark and Light with Light Header themes with a
+   base palette of color ramps (Gray, Blue, Green, Red, Orange, Yellow, Purple, Teal) in which
+   every color is unique. While one of them is the IDE theme, every UI color built from a ramp
+   step is replaced with the same step mixed from the Omarchy colors. This happens each time the
+   IDE installs its UI colors, so it survives theme reloads and setting changes.
 3. The editor colors (syntax, diff, search, console ANSI colors) come from
    `src/main/resources/omarchy/editor.icls.tpl`. The plugin writes them into a regular editor
    color scheme, "Omarchy Dark" or "Omarchy Light", and makes it the active one.

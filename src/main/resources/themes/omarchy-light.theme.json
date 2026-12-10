@@ -2,7 +2,7 @@
   "name": "Omarchy Light",
   "dark": false,
   "author": "vulturetone",
-  "parentTheme": "ExperimentalLight",
+  "parentTheme": "ExperimentalLightWithLightHeader",
   "colors": {
     "Gray14": "#eff1f5",
     "Gray13": "#e5e7ed",
