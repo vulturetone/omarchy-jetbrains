@@ -24,6 +24,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
 import java.security.MessageDigest;
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.jar.JarEntry;
 import java.util.jar.JarOutputStream;
 
@@ -48,9 +49,18 @@ final class OmarchyThemeWatcher {
   private static final String NOTIFICATION_GROUP = "Omarchy Theme Sync";
 
   private static Thread thread;
+  /**
+   * Generated themes that have been the IDE theme during this session. The IDE keeps references
+   * to a theme it has shown, so unloading one makes it warn that the plugin "didn't unload fully".
+   * These stay loaded and on disk until the next start, when they are no longer active and can be
+   * removed cleanly.
+   */
+  private static final Set<String> shownThisSession = ConcurrentHashMap.newKeySet();
 
   static synchronized void start() {
     if (thread != null) return;
+    UIThemeLookAndFeelInfo current = LafManager.getInstance().getCurrentUIThemeLookAndFeel();
+    if (current != null) shownThisSession.add(current.getId());
     cleanupLegacyScheme();
     thread = new Thread(OmarchyThemeWatcher::run, "Omarchy theme watcher");
     thread.setDaemon(true);
@@ -107,7 +117,11 @@ final class OmarchyThemeWatcher {
 
       String hash = hash(themeJson + "\u0000" + editorScheme);
       String id = ID_PREFIX + hash;
-      if (PluginManagerCore.isLoaded(PluginId.getId(id))) return;
+      if (PluginManagerCore.isLoaded(PluginId.getId(id))) {
+        // Up to date, as on most starts: clear out themes left over from earlier sessions.
+        ApplicationManager.getApplication().invokeLater(() -> removeOtherThemes(id));
+        return;
+      }
 
       Path pluginDir = PathManager.getPluginsDir().resolve(DIR_PREFIX + hash);
       writeThemePlugin(pluginDir, id, title, themeJson, editorScheme);
@@ -152,6 +166,7 @@ final class OmarchyThemeWatcher {
     EditorColorsScheme scheme = colors.getScheme(title);
     if (scheme != null) colors.setGlobalScheme(scheme);
     laf.updateUI();
+    shownThisSession.add(id);
     removeOtherThemes(id);
     notify("Switched to " + title + ".", NotificationType.INFORMATION);
   }
@@ -164,7 +179,10 @@ final class OmarchyThemeWatcher {
     return null;
   }
 
-  /** Unloads and deletes every generated theme plugin but {@code keepId}, including ones from older versions. */
+  /**
+   * Unloads and deletes every generated theme plugin but {@code keepId}, including ones from older
+   * versions, except those shown this session (see {@link #shownThisSession}).
+   */
   private static void removeOtherThemes(String keepId) {
     String keepDir = DIR_PREFIX + keepId.substring(ID_PREFIX.length());
     removeThemes(DIR_PREFIX, ID_PREFIX, keepDir);
@@ -178,6 +196,7 @@ final class OmarchyThemeWatcher {
         String name = dir.getFileName().toString();
         if (name.equals(keepDir)) continue;
         PluginId id = PluginId.getId(idPrefix + name.substring(dirPrefix.length()));
+        if (shownThisSession.contains(id.getIdString())) continue;
         if (PluginManagerCore.isLoaded(id)
             && PluginManagerCore.getPlugin(id) instanceof PluginMainDescriptor main
             && !DynamicPlugins.INSTANCE.unloadPlugin(main)) {

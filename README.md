@@ -17,8 +17,11 @@ Unofficial: this plugin is not affiliated with the Omarchy project.
      Red, Orange, Yellow, Purple, Teal) mixed from the Omarchy colors,
    - an editor color scheme (syntax, diff, search, console ANSI colors) rendered from
      `src/main/resources/omarchy/editor.icls.tpl`.
-3. It loads that theme plugin, selects it, shows a notification, and then unloads the previous
-   one. Each version has its own id, so the IDE never falls back to a stock theme in between.
+3. It loads that theme plugin, selects it and shows a notification. Each version has its own id,
+   so the IDE never falls back to a stock theme in between.
+4. Themes that were shown during the session stay loaded until the IDE restarts, and are removed
+   on the next start. The IDE holds on to a theme it has shown, so unloading one at runtime makes
+   it warn that the plugin "didn't unload fully".
 
 Because the result is a regular installed theme, the IDE remembers it and starts straight
 into it.
@@ -79,8 +82,24 @@ The verifier reports internal and experimental API usage, which the build allows
 
 These may change in a future IDE version and need a fix.
 
-The generated theme plugins appear under Settings | Plugins as "Omarchy (...)". They are
-replaced on every theme change; there is no need to manage them by hand.
+The generated theme plugins appear under Settings | Plugins as "Omarchy (...)", and the themes
+under Settings | Appearance. After switching Omarchy themes, the earlier ones stay listed until
+the IDE restarts. There is no need to manage them by hand.
+
+## Publishing to the JetBrains Marketplace
+
+The first upload is manual: sign in at <https://plugins.jetbrains.com>, choose Upload plugin, and
+upload `build/distributions/omarchy-jetbrains-<version>.zip` from `./gradlew buildPlugin`.
+
+Later versions can be published from the build, with a token from your Marketplace profile
+(My Tokens):
+
+```bash
+PUBLISH_TOKEN=<token> ./gradlew publishPlugin
+```
+
+Before a release, move the `[Unreleased]` notes in `CHANGELOG.md` under the new version and set
+`pluginVersion` in `gradle.properties`; that changelog section becomes the "What's New" text.
 
 ## Troubleshooting
 
