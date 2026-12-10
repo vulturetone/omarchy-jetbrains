@@ -96,21 +96,6 @@ The generated theme plugins appear under Settings | Plugins as "Omarchy (...)", 
 under Settings | Appearance. After switching Omarchy themes, the earlier ones stay listed until
 the IDE restarts. There is no need to manage them by hand.
 
-## Publishing to the JetBrains Marketplace
-
-The first upload is manual: sign in at <https://plugins.jetbrains.com>, choose Upload plugin, and
-upload `build/distributions/omarchy-jetbrains-<version>.zip` from `./gradlew buildPlugin`.
-
-Later versions can be published from the build, with a token from your Marketplace profile
-(My Tokens):
-
-```bash
-PUBLISH_TOKEN=<token> ./gradlew publishPlugin
-```
-
-Before a release, move the `[Unreleased]` notes in `CHANGELOG.md` under the new version and set
-`pluginVersion` in `gradle.properties`; that changelog section becomes the "What's New" text.
-
 ## Troubleshooting
 
 Search the IDE log for `Omarchy`, for example
