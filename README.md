@@ -39,7 +39,9 @@ theme change.
 
 ## Install
 
-Requires a JDK 21 or newer. Build the plugin:
+Every push to `main` is built by GitHub Actions; the plugin zip is attached to the run as an
+artifact. Each version tag (`0.5.1` and so on) also gets a GitHub release with the zip. To build
+locally instead, you need a JDK 21 or newer:
 
 ```bash
 ./gradlew buildPlugin

@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-11
+
+### Fixed
+
+- The completion and documentation popups, inactive selection, separators, indent guides, VCS file
+  status and annotation colors, bookmarks and terminal blocks now follow the Omarchy theme instead
+  of keeping the stock Darcula or light scheme grays.
+
 ## [0.5.0] - 2026-12-10
 
 ### Changed
