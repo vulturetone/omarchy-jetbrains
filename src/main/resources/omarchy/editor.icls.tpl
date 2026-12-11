@@ -17,6 +17,71 @@
     <option name="DELETED_LINES_COLOR" value="{{ red_strip }}" />
     <option name="ERROR_HINT" value="{{ red_strip }}" />
     <option name="WARNING_HINT" value="{{ yellow_strip }}" />
+    <!-- Colors the parent scheme (Darcula or Default) sets to its own grays; without these, popups,
+         separators and VCS colors keep those grays. Ones with alpha are left to the parent. -->
+    <option name="LOOKUP_COLOR" value="{{ mix_strip background foreground 8% }}" />
+    <option name="DOCUMENTATION_COLOR" value="{{ mix_strip background foreground 6% }}" />
+    <option name="SELECTION_BACKGROUND_INACTIVE" value="{{ mix_strip background selection_background 50% }}" />
+    <option name="CONSOLE_BACKGROUND_KEY" value="{{ background_strip }}" />
+    <option name="NOTIFICATION_BACKGROUND" value="{{ mix_strip background accent 20% }}" />
+    <option name="RECENT_LOCATIONS_SELECTION" value="{{ mix_strip background foreground 12% }}" />
+    <option name="Table.hoverBackground" value="{{ mix_strip background foreground 12% }}" />
+    <option name="ScrollBar.background" value="{{ mix_strip background foreground 4% }}" />
+    <option name="ActionButton.hoverBackground" value="{{ mix_strip background foreground 14% }}" />
+    <option name="ActionButton.pressedBackground" value="{{ mix_strip background foreground 20% }}" />
+    <option name="ActionButton.iconTextForeground" value="{{ foreground_strip }}" />
+    <option name="METHOD_SEPARATORS_COLOR" value="{{ mix_strip background foreground 20% }}" />
+    <option name="TEARLINE_COLOR" value="{{ mix_strip background foreground 20% }}" />
+    <option name="SELECTED_TEARLINE_COLOR" value="{{ mix_strip background foreground 45% }}" />
+    <option name="DIFF_SEPARATOR_WAVE" value="{{ mix_strip background foreground 20% }}" />
+    <option name="VISUAL_INDENT_GUIDE" value="{{ mix_strip background foreground 15% }}" />
+    <option name="FOLDED_TEXT_BORDER_COLOR" value="{{ mix_strip background foreground 30% }}" />
+    <option name="STRING_CONTENT_INDENT_GUIDE" value="{{ mix_strip background green 25% }}" />
+    <option name="DOC_COMMENT_GUIDE" value="{{ mix_strip background muted 30% }}" />
+    <option name="DOC_COMMENT_LINK" value="{{ blue_strip }}" />
+    <option name="ANNOTATIONS_COLOR" value="{{ muted_strip }}" />
+    <option name="RECURSIVE_CALL_ATTRIBUTES" value="{{ mix_strip background yellow 20% }}" />
+    <option name="MODIFIED_TAB_ICON" value="{{ accent_strip }}" />
+    <option name="WHITESPACES_MODIFIED_LINES_COLOR" value="{{ mix_strip background yellow 25% }}" />
+    <option name="IGNORED_ADDED_LINES_BORDER_COLOR" value="{{ mix_strip background green 40% }}" />
+    <option name="IGNORED_MODIFIED_LINES_BORDER_COLOR" value="{{ mix_strip background blue 40% }}" />
+    <option name="IGNORED_DELETED_LINES_BORDER_COLOR" value="{{ mix_strip background red 40% }}" />
+    <option name="FILESTATUS_ADDED" value="{{ green_strip }}" />
+    <option name="FILESTATUS_COPIED" value="{{ green_strip }}" />
+    <option name="FILESTATUS_addedOutside" value="{{ green_strip }}" />
+    <option name="FILESTATUS_MODIFIED" value="{{ blue_strip }}" />
+    <option name="FILESTATUS_modifiedOutside" value="{{ blue_strip }}" />
+    <option name="FILESTATUS_NOT_CHANGED_IMMEDIATE" value="{{ blue_strip }}" />
+    <option name="FILESTATUS_NOT_CHANGED_RECURSIVE" value="{{ blue_strip }}" />
+    <option name="FILESTATUS_RENAMED" value="{{ cyan_strip }}" />
+    <option name="FILESTATUS_MERGED" value="{{ magenta_strip }}" />
+    <option name="FILESTATUS_DELETED" value="{{ muted_strip }}" />
+    <option name="FILESTATUS_IDEA_FILESTATUS_DELETED_FROM_FILE_SYSTEM" value="{{ muted_strip }}" />
+    <option name="FILESTATUS_IDEA_FILESTATUS_IGNORED" value="{{ muted_strip }}" />
+    <option name="FILESTATUS_UNKNOWN" value="{{ red_strip }}" />
+    <option name="FILESTATUS_changelistConflict" value="{{ red_strip }}" />
+    <option name="FILESTATUS_IDEA_FILESTATUS_MERGED_WITH_CONFLICTS" value="{{ red_strip }}" />
+    <option name="FILESTATUS_IDEA_FILESTATUS_MERGED_WITH_BOTH_CONFLICTS" value="{{ red_strip }}" />
+    <option name="FILESTATUS_IDEA_FILESTATUS_MERGED_WITH_PROPERTY_CONFLICTS" value="{{ red_strip }}" />
+    <option name="VCS_ANNOTATIONS_COLOR_1" value="{{ mix_strip background green 15% }}" />
+    <option name="VCS_ANNOTATIONS_COLOR_2" value="{{ mix_strip background yellow 15% }}" />
+    <option name="VCS_ANNOTATIONS_COLOR_3" value="{{ mix_strip background blue 15% }}" />
+    <option name="VCS_ANNOTATIONS_COLOR_4" value="{{ mix_strip background magenta 15% }}" />
+    <option name="VCS_ANNOTATIONS_COLOR_5" value="{{ mix_strip background red 15% }}" />
+    <option name="Bookmark.iconBackground" value="{{ yellow_strip }}" />
+    <option name="Bookmark.Mnemonic.iconForeground" value="{{ foreground_strip }}" />
+    <option name="Bookmark.Mnemonic.iconBackground" value="{{ mix_strip background yellow 25% }}" />
+    <option name="Bookmark.Mnemonic.iconBorderColor" value="{{ yellow_strip }}" />
+    <option name="BLOCK_TERMINAL_BLOCK_BACKGROUND_START" value="{{ mix_strip background foreground 6% }}" />
+    <option name="BLOCK_TERMINAL_BLOCK_BACKGROUND_END" value="{{ mix_strip background foreground 3% }}" />
+    <option name="BLOCK_TERMINAL_SELECTED_BLOCK_BACKGROUND" value="{{ mix_strip background accent 20% }}" />
+    <option name="BLOCK_TERMINAL_SELECTED_BLOCK_STROKE_COLOR" value="{{ accent_strip }}" />
+    <option name="BLOCK_TERMINAL_INACTIVE_SELECTED_BLOCK_BACKGROUND" value="{{ mix_strip background foreground 14% }}" />
+    <option name="BLOCK_TERMINAL_INACTIVE_SELECTED_BLOCK_STROKE_COLOR" value="{{ mix_strip background foreground 34% }}" />
+    <option name="BLOCK_TERMINAL_ERROR_BLOCK_STROKE_COLOR" value="{{ red_strip }}" />
+    <option name="BLOCK_TERMINAL_PROMPT_SEPARATOR_COLOR" value="{{ mix_strip background foreground 14% }}" />
+    <option name="BLOCK_TERMINAL_GENERATE_COMMAND_PLACEHOLDER_FOREGROUND" value="{{ mix_strip background magenta 60% }}" />
+    <option name="BLOCK_TERMINAL_GENERATE_COMMAND_CARET_COLOR" value="{{ magenta_strip }}" />
   </colors>
   <attributes>
     <option name="TEXT">
