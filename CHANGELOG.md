@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+## [0.5.2] - 2026-12-12
+
+### Fixed
+
+- UI colors that the stock themes inherit as fixed Darcula or IntelliJ Light grays now follow the
+  Omarchy theme too.
+- The mouse shortcut area of the keymap's Find Shortcut popup is no longer a fixed gray.
+
 ## [0.5.1] - 2026-12-11
 
 ### Fixed
