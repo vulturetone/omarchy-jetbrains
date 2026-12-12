@@ -103,6 +103,7 @@
     "Teal12": "#90accb"
   },
   "ui": {
-    "MainToolbar.inactiveBackground": "Gray3"
+    "MainToolbar.inactiveBackground": "Gray3",
+    "Panel.mouseShortcutBackground": "Gray3"
   }
 }

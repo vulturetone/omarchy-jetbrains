@@ -101,5 +101,8 @@
     "Teal3": "#2f7483",
     "Teal2": "#376a7c",
     "Teal1": "#3f6075"
+  },
+  "ui": {
+    "Panel.mouseShortcutBackground": "Gray12"
   }
 }
