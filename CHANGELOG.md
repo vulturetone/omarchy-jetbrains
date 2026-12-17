@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.5.3] - 2026-12-17
+
 ### Fixed
 
 - The font settings preview, and anything else that asks for the UI theme's editor scheme, now
