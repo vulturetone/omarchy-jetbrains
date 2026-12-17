@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.5.4] - 2026-12-18
+
 ### Fixed
 
 - The editor no longer turns plain Darcula or light gray after installing or updating another
