@@ -12,6 +12,8 @@ permissions:
 
 jobs:
   build:
+    # A "Version x.y.z" commit is built by its tag's run, which also makes the release.
+    if: github.ref_type == 'tag' || !startsWith(github.event.head_commit.message, 'Version ')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
