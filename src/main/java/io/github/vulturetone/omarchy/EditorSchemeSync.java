@@ -24,6 +24,10 @@ import java.awt.Color;
  * Confined to the event dispatch thread.
  */
 final class EditorSchemeSync {
+  // The IDE rebuilds editable copies from the bundled (empty) scheme when it reloads schemes, for
+  // example after a plugin install, so only this exact object is known to hold the Omarchy colors.
+  private static EditorColorsScheme filled;
+
   private EditorSchemeSync() {}
 
   /** Applies {@code icls} (a rendered editor scheme) and makes the scheme active. */
@@ -50,20 +54,28 @@ final class EditorSchemeSync {
       }
     }
 
+    filled = scheme;
     EditorColorsManager manager = EditorColorsManager.getInstance();
     manager.setGlobalScheme(scheme);
     EditorFactory.getInstance().refreshAllEditors();
   }
 
   /**
-   * Makes the scheme active again after the IDE switched to the theme's default scheme, creating it
-   * from {@code icls} if it does not exist yet.
+   * Makes the scheme active again after the IDE switched to the theme's default scheme, writing
+   * {@code icls} into it if it is missing or was rebuilt without the Omarchy colors.
    */
   static void activate(String icls, boolean dark) throws Exception {
     EditorColorsManager manager = EditorColorsManager.getInstance();
     EditorColorsScheme scheme = manager.getScheme(Scheme.EDITABLE_COPY_PREFIX + name(dark));
-    if (scheme == null) apply(icls, dark);
+    if (scheme == null || scheme != filled) apply(icls, dark);
     else if (manager.getGlobalScheme() != scheme) manager.setGlobalScheme(scheme);
+  }
+
+  /** True if {@code scheme} is the Omarchy scheme or its copy, but not the one holding our colors. */
+  static boolean needsColors(EditorColorsScheme scheme, boolean dark) {
+    if (scheme == null || scheme == filled) return false;
+    String name = scheme.getName();
+    return name(dark).equals(name) || (Scheme.EDITABLE_COPY_PREFIX + name(dark)).equals(name);
   }
 
   private static EditorColorsScheme scheme(boolean dark) {

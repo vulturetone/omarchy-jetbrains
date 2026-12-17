@@ -7,6 +7,7 @@ import com.intellij.notification.NotificationType;
 import com.intellij.notification.Notifications;
 import com.intellij.openapi.application.ApplicationManager;
 import com.intellij.openapi.diagnostic.Logger;
+import com.intellij.openapi.editor.colors.EditorColorsScheme;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -71,6 +72,21 @@ final class OmarchyThemeWatcher {
     } catch (Exception e) {
       LOG.warn("Could not apply the Omarchy editor scheme", e);
     }
+  }
+
+  /** Puts the Omarchy colors back when the IDE selects an Omarchy scheme that lacks them. */
+  static void editorSchemeChanged(EditorColorsScheme scheme) {
+    String id = currentThemeId();
+    if (!isOmarchyTheme(id) || theme == null || theme.dark() != DARK_ID.equals(id)) return;
+    if (!EditorSchemeSync.needsColors(scheme, theme.dark())) return;
+    // Deferred: the IDE is still switching schemes when it notifies listeners.
+    ApplicationManager.getApplication().invokeLater(() -> {
+      try {
+        EditorSchemeSync.activate(theme.editorScheme(), theme.dark());
+      } catch (Exception e) {
+        LOG.warn("Could not apply the Omarchy editor scheme", e);
+      }
+    });
   }
 
   private static void watch(Path dir) {

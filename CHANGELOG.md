@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- The editor no longer turns plain Darcula or light gray after installing or updating another
+  plugin, which made the IDE rebuild its color schemes.
+
 ## [0.5.3] - 2026-12-17
 
 ### Fixed
