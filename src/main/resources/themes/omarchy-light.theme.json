@@ -3,6 +3,7 @@
   "dark": false,
   "author": "vulturetone",
   "parentTheme": "ExperimentalLightWithLightHeader",
+  "editorScheme": "/themes/omarchy-light.xml",
   "colors": {
     "Gray14": "#eff1f5",
     "Gray13": "#e5e7ed",

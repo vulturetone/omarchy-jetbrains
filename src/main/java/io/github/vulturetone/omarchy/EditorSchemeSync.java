@@ -6,6 +6,7 @@ import com.intellij.openapi.editor.colors.EditorColorsManager;
 import com.intellij.openapi.editor.colors.EditorColorsScheme;
 import com.intellij.openapi.editor.colors.TextAttributesKey;
 import com.intellij.openapi.editor.markup.TextAttributes;
+import com.intellij.openapi.options.Scheme;
 import com.intellij.openapi.util.JDOMUtil;
 import org.jdom.Element;
 
@@ -14,7 +15,9 @@ import java.awt.Color;
 /**
  * Keeps the "Omarchy Dark" / "Omarchy Light" editor color schemes in step with the Omarchy theme.
  *
- * Each is a regular user scheme, created once as a copy of Darcula or the default light scheme.
+ * Each theme bundles an empty scheme of that name (parent Darcula or the default light scheme), so
+ * the IDE treats it as the theme's own scheme everywhere, including the font preview. The colors go
+ * into its editable copy, the scheme the IDE shows and saves in place of a bundled one once edited.
  * On every change the colors and text attributes listed in the rendered editor.icls.tpl are written
  * into it, it is made the active scheme, and open editors are repainted.
  *
@@ -58,19 +61,20 @@ final class EditorSchemeSync {
    */
   static void activate(String icls, boolean dark) throws Exception {
     EditorColorsManager manager = EditorColorsManager.getInstance();
-    EditorColorsScheme scheme = manager.getScheme(name(dark));
+    EditorColorsScheme scheme = manager.getScheme(Scheme.EDITABLE_COPY_PREFIX + name(dark));
     if (scheme == null) apply(icls, dark);
     else if (manager.getGlobalScheme() != scheme) manager.setGlobalScheme(scheme);
   }
 
   private static EditorColorsScheme scheme(boolean dark) {
     EditorColorsManager manager = EditorColorsManager.getInstance();
-    EditorColorsScheme scheme = manager.getScheme(name(dark));
+    String copyName = Scheme.EDITABLE_COPY_PREFIX + name(dark);
+    EditorColorsScheme scheme = manager.getScheme(copyName);
     if (scheme == null) {
-      EditorColorsScheme base = manager.getScheme(dark ? "Darcula" : EditorColorsManager.getDefaultSchemeName());
+      EditorColorsScheme base = manager.getScheme(name(dark));
       if (base == null) base = manager.getGlobalScheme();
       scheme = (EditorColorsScheme) base.clone();
-      scheme.setName(name(dark));
+      scheme.setName(copyName);
       manager.addColorScheme(scheme);
     }
     return scheme;

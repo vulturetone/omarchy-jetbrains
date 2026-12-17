@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- The font settings preview, and anything else that asks for the UI theme's editor scheme, now
+  uses the Omarchy colors instead of plain Darcula or the default light scheme.
+
 ## [0.5.2] - 2026-12-12
 
 ### Fixed

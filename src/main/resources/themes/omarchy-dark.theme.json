@@ -3,6 +3,7 @@
   "dark": true,
   "author": "vulturetone",
   "parentTheme": "ExperimentalDark",
+  "editorScheme": "/themes/omarchy-dark.xml",
   "colors": {
     "Gray1": "#1a1b26",
     "Gray2": "#232431",
