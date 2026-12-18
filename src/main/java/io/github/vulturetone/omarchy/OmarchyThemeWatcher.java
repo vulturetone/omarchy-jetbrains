@@ -80,6 +80,21 @@ final class OmarchyThemeWatcher {
     if (!isOmarchyTheme(id) || theme == null || theme.dark() != DARK_ID.equals(id)) return;
     if (!EditorSchemeSync.needsColors(scheme, theme.dark())) return;
     // Deferred: the IDE is still switching schemes when it notifies listeners.
+    reactivateLater();
+  }
+
+  /**
+   * Called after another plugin is loaded or unloaded. The IDE then reloads all color schemes from
+   * disk, which drops the scheme holding the Omarchy colors without selecting a scheme again.
+   */
+  static void pluginsChanged() {
+    String id = currentThemeId();
+    if (!isOmarchyTheme(id) || theme == null || theme.dark() != DARK_ID.equals(id)) return;
+    // Deferred past the IDE's own reload, which runs in the same event as the listeners.
+    reactivateLater();
+  }
+
+  private static void reactivateLater() {
     ApplicationManager.getApplication().invokeLater(() -> {
       try {
         EditorSchemeSync.activate(theme.editorScheme(), theme.dark());
