@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.5.5] - 2026-12-21
+
 ### Fixed
 
 - The editor no longer turns plain Darcula or light gray after removing another plugin, or
