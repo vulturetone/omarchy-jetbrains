@@ -1,5 +1,8 @@
 # Omarchy Theme Sync for JetBrains IDEs
 
+[![JetBrains Marketplace](https://img.shields.io/jetbrains/plugin/v/37237?label=JetBrains%20Marketplace)](https://plugins.jetbrains.com/plugin/37237)
+[![Downloads](https://img.shields.io/jetbrains/plugin/d/37237)](https://plugins.jetbrains.com/plugin/37237)
+
 A JetBrains IDE plugin that follows your [Omarchy](https://omarchy.org/) theme. It adds two
 themes, Omarchy Dark and Omarchy Light. Pick one in Settings | Appearance & Behavior |
 Appearance, and from then on, whenever you run `omarchy theme set`, the IDE's UI colors and
@@ -38,6 +41,11 @@ If you pick a theme that is not an Omarchy one, the plugin leaves it alone until
 theme change.
 
 ## Install
+
+Install it from the [JetBrains Marketplace](https://plugins.jetbrains.com/plugin/37237): in the
+IDE, open Settings | Plugins | Marketplace and search for "Omarchy Theme Sync".
+
+### From source
 
 Every push to `main` is built by GitHub Actions; the plugin zip is attached to the run as an
 artifact. Each version tag (`0.5.1` and so on) also gets a GitHub release with the zip. To build
